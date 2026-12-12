@@ -1,0 +1,54 @@
+# SYNTH.GEMINI GATEWAY
+
+**Local AI API Gateway** — one shared local HTTP interface for AI tasks across all your pipelines, instead of wiring every tool to the Gemini CLI separately.
+
+> Part of **SYNTH.UNIVERSE** · Status: **BETA** — not yet device-tested; screenshots to follow.
+
+The **Gemini CLI must be installed and authenticated by the user** — it is not bundled with this project. The gateway **stores no API keys**; authentication lives entirely in the user's CLI login.
+
+See [docs/GEMINI-CLI.md](docs/GEMINI-CLI.md) to install and authenticate the Gemini CLI.
+
+## What it does
+- `POST /v1/ask` takes a prompt, puts it in a **queue**, calls the **Gemini CLI**, and returns the answer as JSON.
+- Web dashboard: submit a prompt, see the answer, jobs/queue, self-test, live events.
+- **Default mode `--approval-mode plan`** → read-only, changes no files.
+- Pure Node, **no npm dependencies**.
+
+## Requirements
+- Android + Termux, Node ≥ 18.
+- **Gemini CLI** installed and authenticated by the user themselves (`gemini` or `synth-gemini` on PATH). Cloud usage may incur costs/quotas — that is the user's responsibility.
+
+## Installation
+```bash
+bash install.sh
+synth-gemini-gateway start
+# Browser: http://127.0.0.1:4911/  → setup (binary, model, timeout, token)
+```
+
+## Usage
+- Dashboard `http://127.0.0.1:4911/`.
+- CLI: `synth-gemini-gateway start|stop|restart|status|doctor|logs`.
+- API (token in header `X-Synth-Token` for write calls):
+  ```
+  POST /v1/ask        {prompt, async?, model?}
+  POST /v1/tests      {test:"basic"}
+  GET  /v1/jobs       GET /v1/jobs/:id      POST /v1/jobs/:id/cancel
+  GET/POST /v1/config GET /v1/events (SSE)
+  GET  /api/v1/health /api/v1/status
+  ```
+
+## Security
+Loopback binding · token + origin check for write calls · binary **allowlist** (`gemini`/`synth-gemini`, no arbitrary command) · argv `spawn` without a shell · prompt limit 30k · output limit 2 MB · 429/quota detection with cooldown. Keys are **never** stored by the gateway — the CLI uses the user's own login. See [SECURITY.md](SECURITY.md).
+
+## Tests
+```bash
+bash tests/smoke.sh   # fake CLI: setup→token→/v1/ask→status  (green)
+```
+
+## Limits
+- No API-key management in the gateway (by design) — auth is handled by the CLI.
+- The actual model name/availability depends on the installed CLI + the account.
+- Autostart via Termux:Boot is opt-in.
+
+## License
+`pending` — see BLUEPRINT.md.

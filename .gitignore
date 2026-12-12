@@ -1,0 +1,11 @@
+node_modules/
+*.log
+logs/
+runtime.json
+server.pid
+config.json
+*.token
+.env
+.env.*
+.DS_Store
+*.tmp

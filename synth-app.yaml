@@ -1,0 +1,21 @@
+schema: 1
+id: gemini-gateway
+name: SYNTH.GEMINI GATEWAY
+version: 0.1.0
+category: ai
+runtime: termux
+standalone: true
+summary: Local HTTP gateway (/v1/ask) in front of the user's own Gemini CLI — job queue, status and web UI, token-protected. Read-only plan mode; stores no keys.
+web: { bind: 127.0.0.1, default_port: 4911, health_path: /api/v1/health }
+dependencies:
+  node: ">=18"
+  npm_packages: []
+  external:
+    - name: "Gemini CLI"
+      binary: "gemini | synth-gemini"
+      note: "Installed and authenticated by the user; not bundled. Contacts Google's cloud; this gateway stores no keys."
+permissions:
+  android_storage: false
+  root: false
+  network_outbound: true   # the Gemini CLI calls the cloud
+release: { status: beta, visibility: private, license: Apache-2.0 }

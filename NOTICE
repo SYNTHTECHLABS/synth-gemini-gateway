@@ -1,0 +1,16 @@
+SYNTH.GEMINI GATEWAY
+Copyright 2026 SYNTH
+
+This product is part of the SYNTH.UNIVERSE project
+("Build your own mobile infrastructure").
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This software contains no third-party runtime dependencies
+(pure Node.js standard library). It is a local gateway that
+invokes the external **Gemini CLI**, which the user installs and
+authenticates themselves; it is NOT bundled and remains under its
+own license. The Gemini CLI contacts Google's cloud over the
+network. This gateway stores no API keys or credentials of its
+own — authentication is handled entirely by the user's Gemini CLI.
+See THIRD_PARTY_NOTICES.md.

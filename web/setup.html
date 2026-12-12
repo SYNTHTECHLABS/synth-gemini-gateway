@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SYNTH.GEMINI GATEWAY · Setup</title>
+<link rel="stylesheet" href="/web/base.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">S</div><div><h1>SYNTH.GEMINI GATEWAY</h1><div class="sub">First-time setup</div></div></div>
+  <div id="form">
+    <div class="card">
+      <label for="port">Local port (binding always 127.0.0.1)</label>
+      <input type="number" id="port" value="4911" min="1024" max="65535">
+    </div>
+    <button class="btn primary" id="go" style="width:100%">Finish setup</button>
+  </div>
+  <div id="done" class="card" style="display:none">
+    <div class="sub" style="color:var(--green)">✓ Done</div>
+    <p>Your access token (protects mutating actions):</p>
+    <div class="tok" id="tok"></div>
+    <div class="warn" style="margin:10px 0">Stored in this browser. Write it down as well — it will not be shown again.</div>
+    <button class="btn primary" id="toDash" style="width:100%">To the dashboard</button>
+  </div>
+</div>
+<script>
+var $=function(s){return document.getElementById(s)};
+$('go').onclick=function(){
+  $('go').disabled=true;
+  fetch('/api/v1/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({port:Number($('port').value)})})
+  .then(function(r){return r.json()}).then(function(d){
+    if(!d.ok){$('go').disabled=false;alert(d.message||'Error');return}
+    try{localStorage.setItem('synth_gemini-gateway_token',d.token)}catch(e){}
+    $('tok').textContent=d.token;$('form').style.display='none';$('done').style.display='block';
+    $('toDash').onclick=function(){location.href='http://127.0.0.1:'+d.port+'/'};
+  }).catch(function(){$('go').disabled=false;alert('Connection error')});
+};
+</script>
+</body>
+</html>

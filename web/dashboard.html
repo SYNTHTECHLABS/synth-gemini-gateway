@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d0c">
+<title>SYNTH.GEMINI GATEWAY</title>
+<link rel="stylesheet" href="/web/base.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">S</div><div><h1>SYNTH.GEMINI GATEWAY</h1><div class="sub" id="ver">loading…</div></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">live</span></div></div>
+
+  <div class="card" id="tokbar" style="display:none">
+    <b>Access token required</b> for requests.
+    <input id="tokInput" placeholder="Paste token" autocomplete="off" style="margin-top:8px">
+    <button class="btn primary" id="tokSave" style="margin-top:8px;width:100%">Save token</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <label for="prompt">Prompt to Gemini</label>
+    <textarea id="prompt" placeholder="Ask something … (default mode: read-only, changes no files)"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn primary" id="ask" style="flex:1">▶ Ask</button>
+      <button class="btn ghost" id="test">Self-test</button>
+    </div>
+  </div>
+
+  <div class="card" id="answerCard" style="display:none">
+    <div class="sub">Answer <span id="ansMeta"></span></div>
+    <pre id="answer"></pre>
+  </div>
+
+  <div class="card">
+    <div class="sub">Recent jobs</div>
+    <div id="jobs" class="empty">—</div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+var $=function(s){return document.getElementById(s)};
+var TOKEN=null;try{TOKEN=localStorage.getItem('synth_gemini-gateway_token')}catch(e){}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2600)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+function hdr(){var h={'Content-Type':'application/json'};if(TOKEN)h['X-Synth-Token']=TOKEN;return h}
+function needTok(){if(!TOKEN){$('tokbar').style.display='block';toast('Token required');return true}return false}
+
+function render(d){
+  $('dot').classList.remove('bad');$('liveTxt').textContent='live';
+  var c=d.config||{};
+  $('ver').textContent='v'+(d.version||'?')+' · '+(c.binary||'gemini')+' · '+(c.model||'auto');
+  $('kpis').innerHTML='<div class="kpi b"><small>Queue</small><b>'+(d.queue||0)+'</b></div>'+
+    '<div class="kpi '+(d.active?'y':'')+'"><small>active</small><b>'+(d.active?1:0)+'</b></div>'+
+    '<div class="kpi '+(d.quotaUntil?'r':'g')+'"><small>API limit</small><b>'+(d.quotaUntil?'Paused':'free')+'</b></div>';
+  var js=d.jobs||[];
+  $('jobs').className=js.length?'':'empty';
+  $('jobs').innerHTML=js.length?js.map(function(j){
+    var col=j.status==='success'?'b-ok':(j.status==='queued'||j.status==='running')?'b-warn':'b-off';
+    return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span class="badge '+col+'">'+esc(j.status)+'</span><span style="font-size:12px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(j.id)+' · '+esc(j.stage||'')+'</span></div>';
+  }).join(''):'—';
+}
+function refresh(){fetch('/api/v1/status').then(function(r){return r.json()}).then(render).catch(function(){$('dot').classList.add('bad');$('liveTxt').textContent='offline'})}
+
+function ask(prompt,kind){
+  if(needTok())return;
+  $('ask').disabled=true;$('answerCard').style.display='block';$('answer').textContent='…';$('ansMeta').textContent='';
+  var url=kind==='test'?'/v1/tests':'/v1/ask';
+  var body=kind==='test'?{test:'basic'}:{prompt:prompt};
+  fetch(url,{method:'POST',headers:hdr(),body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){return{code:r.status,d:d}})}).then(function(x){
+    $('ask').disabled=false;
+    if(x.code===401){$('tokbar').style.display='block';$('answer').textContent='Token missing/wrong.';return}
+    var d=x.d;
+    if(d.jobId && d.status==='queued'){ // test: async → poll briefly
+      poll(d.jobId);return;
+    }
+    if(d.ok){$('answer').textContent=d.response||'(empty)';$('ansMeta').textContent='· '+(d.model||'')+' · '+(d.elapsedMs||0)+'ms';}
+    else{$('answer').textContent='Error: '+(d.error||d.message||d.status||'unknown');}
+    refresh();
+  }).catch(function(){$('ask').disabled=false;$('answer').textContent='Connection error'});
+}
+function poll(id){
+  fetch('/v1/jobs/'+id).then(function(r){return r.json()}).then(function(x){
+    var j=x.job;if(!j)return;
+    if(j.status==='success'){$('answer').textContent=j.response||'(empty)';$('ansMeta').textContent='· '+(j.model||'');refresh();return}
+    if(j.status==='queued'||j.status==='running'){$('answer').textContent='… '+(j.stage||j.status);setTimeout(function(){poll(id)},1000);return}
+    $('answer').textContent='Error: '+(j.error||j.status);refresh();
+  }).catch(function(){});
+}
+$('ask').onclick=function(){var p=$('prompt').value.trim();if(!p){toast('Enter a prompt');return}ask(p,'ask')};
+$('test').onclick=function(){ask('','test')};
+$('tokSave').onclick=function(){var v=$('tokInput').value.trim();if(!v)return;TOKEN=v;try{localStorage.setItem('synth_gemini-gateway_token',v)}catch(e){}$('tokbar').style.display='none';toast('Token saved')};
+if(!TOKEN)$('tokbar').style.display='block';
+refresh();setInterval(refresh,3000);
+</script>
+</body>
+</html>
