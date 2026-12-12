@@ -2,7 +2,7 @@
 # SYNTH.GEMINI GATEWAY — lifecycle CLI. The gemini-gateway placeholder is replaced by new-app.sh.
 set -u
 SLUG="gemini-gateway"
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 SERVER="$HERE/src/server.js"
 ENVP="SYNTH_$(echo "$SLUG" | tr 'a-z-' 'A-Z_')"
 DATA_DIR="$(eval echo \${${ENVP}_DATA_DIR:-$HOME/.local/share/synth/$SLUG})"
