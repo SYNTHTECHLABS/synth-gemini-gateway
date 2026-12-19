@@ -2,7 +2,7 @@
 
 **Local AI API Gateway** — one shared local HTTP interface for AI tasks across all your pipelines, instead of wiring every tool to the Gemini CLI separately.
 
-> Part of **SYNTH.UNIVERSE** · Status: **BETA** — not yet device-tested; screenshots to follow.
+> Part of **SYNTH.UNIVERSE** · Status: **BETA** — installed and set up through the SYNTH.CONTROL launcher on a Galaxy Fold 7 (Termux, Node 24); queue, status and error handling work. A real answer needs your own installed and signed-in Gemini CLI, which was not part of the test run. Screenshots to follow.
 
 The **Gemini CLI must be installed and authenticated by the user** — it is not bundled with this project. The gateway **stores no API keys**; authentication lives entirely in the user's CLI login.
 

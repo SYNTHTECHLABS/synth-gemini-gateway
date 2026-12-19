@@ -49,12 +49,15 @@ function create(opts) {
   function serveAsset(res, pathname) { const rel = pathname.replace(/^\/web\//, '').replace(/\.\./g, ''); const f = path.join(WEB_DIR, rel); sendFile(res, f, MIME[path.extname(f).toLowerCase()] || 'application/octet-stream'); }
 
   function serve(appDef) {
-    const cfg = loadConfig();
-    const PORT = Number((cfg && cfg.port) || process.env[ENV('PORT')] || DEFAULT_PORT);
-    const HOST = (cfg && cfg.bind) || '127.0.0.1';
-    const setupMode = !cfg || !cfg.token;
+    // Config is re-read on every request so finishing the setup wizard takes effect immediately (only a port change needs a restart).
+    const bootCfg = loadConfig();
+    const PORT = Number((bootCfg && bootCfg.port) || process.env[ENV('PORT')] || DEFAULT_PORT);
+    const HOST = (bootCfg && bootCfg.bind) || '127.0.0.1';
+    const bootSetup = !bootCfg || !bootCfg.token;
 
     const handler = async (req, res) => {
+      const cfg = loadConfig();
+      const setupMode = !cfg || !cfg.token;
       let u; try { u = new URL(req.url, 'http://' + HOST + ':' + PORT); } catch (e) { return json(res, 400, { ok: false }); }
       const p = u.pathname, method = req.method;
 
@@ -98,7 +101,7 @@ function create(opts) {
     };
 
     http.createServer(handler).listen(PORT, HOST, () => {
-      console.log('=== ' + NAME + ' v' + VERSION + (setupMode ? ' [SETUP]' : '') + ' === http://127.0.0.1:' + PORT + '/  (data: ' + DATA_DIR + ')');
+      console.log('=== ' + NAME + ' v' + VERSION + (bootSetup ? ' [SETUP]' : '') + ' === http://127.0.0.1:' + PORT + '/  (data: ' + DATA_DIR + ')');
     });
   }
 

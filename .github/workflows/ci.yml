@@ -9,3 +9,4 @@ jobs:
         with: { node-version: '20' }
       - run: node -e "require('./src/server.js')"
       - run: mkdir -p ~/.cache && [ -f tests/smoke.sh ] && bash tests/smoke.sh || echo "no smoke test"
+      - run: mkdir -p ~/.cache && bash tests/setup-live.sh

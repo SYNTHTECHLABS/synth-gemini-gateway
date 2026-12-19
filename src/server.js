@@ -12,7 +12,7 @@ const { StringDecoder } = require('string_decoder');
 const crypto = require('crypto');
 const kit = require('./synth-kit');
 
-const app = kit.create({ slug: 'gemini-gateway', name: 'SYNTH.GEMINI GATEWAY', version: '0.1.0', defaultPort: 4911, webDir: require('path').join(__dirname, '..', 'web') });
+const app = kit.create({ slug: 'gemini-gateway', name: 'SYNTH.GEMINI GATEWAY', version: '0.1.1', defaultPort: 4911, webDir: require('path').join(__dirname, '..', 'web') });
 
 const DEFAULTS = { binary: 'gemini', model: '', timeoutMs: 90000 };
 const QUOTA_COOLDOWN_MS = 10 * 60 * 1000;
@@ -70,7 +70,7 @@ async function run(j) {
   }
   child.stdout.on('data', b => { j.stdoutChars += b.length; if (j.stdoutChars > 2000000) { try { child.kill(); } catch (e) {} fatal = 'Output over limit'; return; } buf += dec.write(b); let p; while ((p = buf.indexOf('\n')) !== -1) { parseLine(buf.slice(0, p)); buf = buf.slice(p + 1); } });
   child.stderr.on('data', b => { j.stderrChars += b.length; stderr = (stderr + b.toString('utf8')).slice(-5000); if (!j.quotaHit && /(status\s*429|RESOURCE_EXHAUSTED|exceeded your current quota)/i.test(stderr)) { j.quotaHit = true; quotaBlockedUntil = Date.now() + QUOTA_COOLDOWN_MS; fatal = 'Google API 429 (quota/rate limit). Paused until ' + new Date(quotaBlockedUntil).toISOString(); emit('QUOTA', fatal, j.id); stopTree(child); } });
-  child.on('error', e => { failed = true; fatal = 'CLI error: ' + e.message; });
+  child.on('error', e => { failed = true; fatal = (e && e.code === 'ENOENT') ? 'Gemini CLI not found ("' + (j.binary || 'gemini') + '"). Install it and sign in once in Termux, then retry. See README.' : 'CLI error: ' + e.message; });
   await new Promise(resolve => child.on('close', (code, signal) => {
     clearTimeout(timer); if (buf) parseLine(buf);
     emit('EXIT', 'code=' + code + ' init=' + initSeen + ' result=' + resultSeen + ' chars=' + text.length, j.id);

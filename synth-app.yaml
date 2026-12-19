@@ -1,7 +1,7 @@
 schema: 1
 id: gemini-gateway
 name: SYNTH.GEMINI GATEWAY
-version: 0.1.0
+version: 0.1.1
 category: ai
 runtime: termux
 standalone: true
