@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Common problems and answers (Help & support)
+    url: https://synthtechlabs.github.io/support/
+    about: Answers to frequent installation and setup problems
+  - name: Report a security problem privately
+    url: https://github.com/SYNTHTECHLABS/synth-gemini-gateway/security/advisories/new
+    about: Private advisory, not a public issue

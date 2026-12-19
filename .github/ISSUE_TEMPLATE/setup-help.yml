@@ -1,0 +1,38 @@
+name: Help with installation or setup
+description: The install fails, the setup wizard does not work, or you do not get your keys or credentials.
+labels: ["help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for asking. Please **never paste secrets** here: no client secrets, no tokens (shpat_…), no config.json, no screenshots showing keys, no real order data.
+  - type: input
+    id: version
+    attributes:
+      label: Tool and version
+      description: Shown in the dashboard header, for example "SYNTH.GEMINI GATEWAY v0.4.0".
+    validations: {required: true}
+  - type: input
+    id: device
+    attributes:
+      label: Device, Android version, where Termux comes from
+      placeholder: "Galaxy ..., Android 15, Termux from F-Droid"
+    validations: {required: true}
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do, and what happened?
+      description: The exact error message helps most. Include the output of `node -v`.
+    validations: {required: true}
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or log (secrets removed)
+      render: shell
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Check
+      options:
+        - label: I removed all keys, tokens and private data from this report.
+          required: true

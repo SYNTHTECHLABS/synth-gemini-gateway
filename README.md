@@ -2,7 +2,7 @@
 
 # SYNTH.GEMINI GATEWAY
 
-**Project page:** [synthtechlabs.github.io/projects/gemini-gateway](https://synthtechlabs.github.io/projects/gemini-gateway/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
+**Project page:** [synthtechlabs.github.io/projects/gemini-gateway](https://synthtechlabs.github.io/projects/gemini-gateway/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/) · **Help:** [support](https://synthtechlabs.github.io/support/)
 
 **Local AI API Gateway** — one shared local HTTP interface for AI tasks across all your pipelines, instead of wiring every tool to the Gemini CLI separately.
 
@@ -53,6 +53,18 @@ bash tests/smoke.sh   # fake CLI: setup→token→/v1/ask→status  (green)
 - No API-key management in the gateway (by design) — auth is handled by the CLI.
 - The actual model name/availability depends on the installed CLI + the account.
 - Autostart via Termux:Boot is opt-in.
+
+<!-- credits -->
+## Credits
+
+SYNTH.GEMINI GATEWAY builds on the work of these projects. Thank you!
+
+- [Termux](https://termux.dev/) — Termux contributors
+- [Node.js](https://nodejs.org/) — OpenJS Foundation
+- [Gemini CLI](https://github.com/google-gemini/gemini-cli) — Google
+
+All credits: [synthtechlabs.github.io/credits/](https://synthtechlabs.github.io/credits/). Names and logos belong to their owners; this project is independent and not affiliated with them.
+<!-- /credits -->
 
 ## License
 `pending` — see BLUEPRINT.md.
