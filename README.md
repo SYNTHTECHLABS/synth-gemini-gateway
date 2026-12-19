@@ -1,5 +1,7 @@
 # SYNTH.GEMINI GATEWAY
 
+**Project page:** [synthtechlabs.github.io/projects/gemini-gateway](https://synthtechlabs.github.io/projects/gemini-gateway/) · **All SYNTH.UNIVERSE tools:** [synthtechlabs.github.io](https://synthtechlabs.github.io/)
+
 **Local AI API Gateway** — one shared local HTTP interface for AI tasks across all your pipelines, instead of wiring every tool to the Gemini CLI separately.
 
 > Part of **SYNTH.UNIVERSE** · Status: **BETA** — installed and set up through the SYNTH.CONTROL launcher on a Galaxy Fold 7 (Termux, Node 24); queue, status and error handling work. A real answer needs your own installed and signed-in Gemini CLI, which was not part of the test run. Screenshots to follow.
